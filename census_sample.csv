@@ -1,0 +1,101 @@
+NAME,B01003_001E,B19013_001E,B25001_001E,B25002_003E,state,county,FIPS
+"Autauga County, Alabama",58761,68315,24457,2149,01,001,01001
+"Baldwin County, Alabama",233420,71039,125113,34311,01,003,01003
+"Barbour County, Alabama",24877,39712,11673,2657,01,005,01005
+"Bibb County, Alabama",22251,50669,9046,1830,01,007,01007
+"Blount County, Alabama",59077,57440,24677,3051,01,009,01009
+"Bullock County, Alabama",10328,36136,4541,1091,01,011,01011
+"Butler County, Alabama",18981,44429,9835,2704,01,013,01013
+"Calhoun County, Alabama",116162,54339,53167,8474,01,015,01015
+"Chambers County, Alabama",34612,48805,16427,3284,01,017,01017
+"Cherokee County, Alabama",25069,46621,14687,4690,01,019,01019
+"Chilton County, Alabama",45140,62471,19546,2615,01,021,01021
+"Choctaw County, Alabama",12669,43299,7138,1910,01,023,01023
+"Clarke County, Alabama",23058,47549,11733,3545,01,025,01025
+"Clay County, Alabama",14209,48074,7040,1555,01,027,01027
+"Cleburne County, Alabama",15144,51553,6818,1057,01,029,01029
+"Coffee County, Alabama",53559,62199,24155,3792,01,031,01031
+"Colbert County, Alabama",57270,56149,27709,4443,01,033,01033
+"Conecuh County, Alabama",11576,39888,6451,1998,01,035,01035
+"Coosa County, Alabama",10329,52279,6045,2046,01,037,01037
+"Covington County, Alabama",37542,48772,18644,4450,01,039,01039
+"Crenshaw County, Alabama",13205,48557,6553,1714,01,041,01041
+"Cullman County, Alabama",88284,58119,39182,5533,01,043,01043
+"Dale County, Alabama",49455,52813,22829,3429,01,045,01045
+"Dallas County, Alabama",38326,37180,18992,4239,01,047,01047
+"DeKalb County, Alabama",71680,47920,30716,5026,01,049,01049
+"Elmore County, Alabama",87694,73258,36787,4603,01,051,01051
+"Escambia County, Alabama",36755,41153,16715,3693,01,053,01053
+"Etowah County, Alabama",103348,52177,47412,8621,01,055,01055
+"Fayette County, Alabama",16297,45650,7816,1673,01,057,01057
+"Franklin County, Alabama",32011,47359,13940,2701,01,059,01059
+"Geneva County, Alabama",26647,47608,12494,2103,01,061,01061
+"Greene County, Alabama",7706,32796,4271,1399,01,063,01063
+"Hale County, Alabama",14742,35851,7464,2061,01,065,01065
+"Henry County, Alabama",17282,58395,9110,2424,01,067,01067
+"Houston County, Alabama",107040,55064,49339,7796,01,069,01069
+"Jackson County, Alabama",52618,46748,24706,4036,01,071,01071
+"Jefferson County, Alabama",672265,63595,308428,42634,01,073,01073
+"Lamar County, Alabama",13885,49565,7104,1936,01,075,01075
+"Lauderdale County, Alabama",94329,56081,44705,6468,01,077,01077
+"Lawrence County, Alabama",33116,54786,15270,2441,01,079,01079
+"Lee County, Alabama",175126,59288,75473,10307,01,081,01081
+"Limestone County, Alabama",104199,80146,42616,4044,01,083,01083
+"Lowndes County, Alabama",10153,33125,4823,822,01,085,01085
+"Macon County, Alabama",19198,41206,9662,2531,01,087,01087
+"Madison County, Alabama",389781,78058,171313,11744,01,089,01089
+"Marengo County, Alabama",19180,42975,9834,2455,01,091,01091
+"Marion County, Alabama",29203,49743,14143,3125,01,093,01093
+"Marshall County, Alabama",97923,58272,41328,5398,01,095,01095
+"Mobile County, Alabama",413878,55352,184845,25240,01,097,01097
+"Monroe County, Alabama",19816,39965,10214,2916,01,099,01099
+"Montgomery County, Alabama",228132,56707,105488,15767,01,101,01101
+"Morgan County, Alabama",123102,61588,53324,5320,01,103,01103
+"Perry County, Alabama",8479,32332,3985,910,01,105,01105
+"Pickens County, Alabama",18925,45339,8714,1631,01,107,01107
+"Pike County, Alabama",32997,42616,16049,4053,01,109,01109
+"Randolph County, Alabama",22179,49879,12412,3683,01,111,01111
+"Russell County, Alabama",58849,47420,27382,3920,01,113,01113
+"St. Clair County, Alabama",91719,73218,38133,4295,01,115,01115
+"Shelby County, Alabama",223916,90618,89612,5836,01,117,01117
+"Sumter County, Alabama",12196,31726,6329,1531,01,119,01119
+"Talladega County, Alabama",81105,52457,38088,5729,01,121,01121
+"Tallapoosa County, Alabama",41251,53282,22777,6339,01,123,01123
+"Tuscaloosa County, Alabama",231558,61645,101330,16587,01,125,01125
+"Walker County, Alabama",64978,52987,30127,5409,01,127,01127
+"Washington County, Alabama",15434,51184,7779,2273,01,129,01129
+"Wilcox County, Alabama",10441,38208,5314,1735,01,131,01131
+"Winston County, Alabama",23655,49494,13091,3988,01,133,01133
+"Aleutians East Borough, Alaska",3407,79961,1089,190,02,013,02013
+"Aleutians West Census Area, Alaska",5219,100662,1403,434,02,016,02016
+"Anchorage Municipality, Alaska",290674,95731,118938,11804,02,020,02020
+"Bethel Census Area, Alaska",18538,64094,6003,1438,02,050,02050
+"Bristol Bay Borough, Alaska",854,94167,875,591,02,060,02060
+"Chugach Census Area, Alaska",7000,83068,3760,1005,02,063,02063
+"Copper River Census Area, Alaska",2614,70606,2564,1474,02,066,02066
+"Denali Borough, Alaska",2101,87292,1385,860,02,068,02068
+"Dillingham Census Area, Alaska",4854,69412,2417,1033,02,070,02070
+"Fairbanks North Star Borough, Alaska",96299,81655,42772,6948,02,090,02090
+"Haines Borough, Alaska",2079,68276,1410,624,02,100,02100
+"Hoonah-Angoon Census Area, Alaska",2329,62344,1708,841,02,105,02105
+"Juneau City and Borough, Alaska",32108,95711,14073,1056,02,110,02110
+"Kenai Peninsula Borough, Alaska",59235,76272,32567,9366,02,122,02122
+"Ketchikan Gateway Borough, Alaska",13910,82763,6615,1047,02,130,02130
+"Kodiak Island Borough, Alaska",13065,91138,5798,1383,02,150,02150
+"Kusilvak Census Area, Alaska",8372,42663,2335,471,02,158,02158
+"Lake and Peninsula Borough, Alaska",999,61607,1380,1054,02,164,02164
+"Matanuska-Susitna Borough, Alaska",108661,86435,50491,11201,02,170,02170
+"Nome Census Area, Alaska",10018,70121,4116,1330,02,180,02180
+"North Slope Borough, Alaska",10924,83472,2625,457,02,185,02185
+"Northwest Arctic Borough, Alaska",7682,77647,2726,950,02,188,02188
+"Petersburg Borough, Alaska",3374,77826,1792,538,02,195,02195
+"Prince of Wales-Hyder Census Area, Alaska",5799,61779,3252,918,02,198,02198
+"Sitka City and Borough, Alaska",8462,95261,4138,679,02,220,02220
+"Skagway Municipality, Alaska",1303,79583,631,221,02,230,02230
+"Southeast Fairbanks Census Area, Alaska",6888,75378,3537,1348,02,240,02240
+"Wrangell City and Borough, Alaska",2134,61000,1350,422,02,275,02275
+"Yakutat City and Borough, Alaska",564,76875,420,189,02,282,02282
+"Yukon-Koyukuk Census Area, Alaska",5355,47826,4018,1940,02,290,02290
+"Apache County, Arizona",66054,37483,29032,9246,04,001,04001
+"Cochise County, Arizona",125504,58421,59056,9376,04,003,04003
+"Coconino County, Arizona",144705,67266,69233,17240,04,005,04005

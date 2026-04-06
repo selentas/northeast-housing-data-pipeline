@@ -1,0 +1,16 @@
+import requests
+import pandas as pd
+import io
+
+URL = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
+
+response = requests.get(URL, timeout=60)
+response.raise_for_status()
+
+df = pd.read_csv(io.StringIO(response.text))
+
+df = df[df["level"] == "State"]
+df["FIPS"] = df["place_id"].astype(str).str.zfill(2)
+
+df.to_csv("fhfa.csv", index=False)
+print("Saved fhfa.csv")

@@ -107,7 +107,6 @@ series_types = {
     'active_listing_count': 'ACTLISCOU',
     'median_days_on_market': 'MEDOYYDACOUNTY',
     'price_reduced_count': 'PRIREDCOU',
-    'median_sqft': 'MEDSQUFEE',
 }
 
 records = []

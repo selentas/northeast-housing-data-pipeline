@@ -1,16 +1,13 @@
-import requests
 import pandas as pd
-import io
 
-URL = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
+df = pd.read_csv("hpi_at_county.csv", skiprows=5)
+print(df.columns.tolist())
 
-response = requests.get(URL, timeout=60)
-response.raise_for_status()
 
-df = pd.read_csv(io.StringIO(response.text))
-
-df = df[df["level"] == "State"]
-df["FIPS"] = df["place_id"].astype(str).str.zfill(2)
+# filter for Massachusetts counties (FIPS codes starting with 25)
+df["FIPS"] = df["FIPS code"].astype(str).str.zfill(5)
+df = df[df["FIPS"].str.startswith("25")]
+df["FIPS"] = df["FIPS"].astype(int)
 
 df.to_csv("fhfa.csv", index=False)
 print("Saved fhfa.csv")

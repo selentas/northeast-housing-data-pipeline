@@ -2,13 +2,12 @@ import pandas as pd
 
 census = pd.read_csv("census.csv")
 fhfa = pd.read_csv("fhfa.csv")
-fred = pd.read_csv("fred_housing_metrics_ma.csv")
+fred = pd.read_csv("fred_housing_metrics_ne.csv")
 
-# filter all three for Massachusetts (FIPS starting with 25)
-census = census[census["FIPS"].astype(str).str.startswith("25")]
-fhfa = fhfa[fhfa["FIPS"].astype(str).str.startswith("25")]
-fred = fred[fred["FIPS"].astype(str).str.startswith("25")]
-
+# filter all three for New England states (FIPS starting with 23, 25, 50, 09, 44, 33)
+census = census[census["FIPS"].astype(str).str.startswith(("23", "25", "50", "09", "44", "33"))]
+fhfa = fhfa[fhfa["FIPS"].astype(str).str.startswith(("23", "25", "50", "09", "44", "33"))]
+fred = fred[fred["FIPS"].astype(str).str.startswith(("23", "25", "50", "09", "44", "33"))]
 
 # standardize year column name
 fhfa = fhfa.rename(columns={"Year": "year"})
@@ -29,3 +28,4 @@ merged = merged.merge(fred, on=["FIPS", "year"], how="left")
 merged.to_csv("merged.csv", index=False)
 print(f"Merged dataset: {len(merged)} rows, {len(merged.columns)} columns")
 print(merged.head())
+print("Saved merged.csv")

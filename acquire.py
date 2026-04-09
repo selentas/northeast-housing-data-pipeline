@@ -2,7 +2,7 @@
 Jane Meng, Sophia Hughes, and Selen Tasatmaz
 DS 3500
 Final Project: acquire.py (1 of 2 files in data layer)
-Acquires and preprocesses the three datasets (census, fhfa, and fred) for merging in the application layer.
+Fetches raw housing data from three sources (FRED, Census ACS, and FHFA) and saves each to CSV.
 """ 
 
 import pandas as pd
@@ -122,6 +122,8 @@ YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
 
 
 def fetch_fred():
+    """Pull active listing count, median days on market, and price reduced count
+    from FRED for all Northeast counties and save to fred_housing_metrics_northeast.csv."""
     fred = Fred(api_key=FRED_API_KEY)
 
     records = []
@@ -154,6 +156,8 @@ def fetch_fred():
 
 
 def fetch_census():
+    """Pull ACS 5-year estimates (population, median income, housing units, vacancy)
+    for all US counties across YEARS and save to census.csv."""
     all_years = []
 
     for year in YEARS:
@@ -180,6 +184,7 @@ def fetch_census():
 
 
 def fetch_fhfa():
+    """Filter the raw FHFA county-level House Price Index file to Northeast states and save to fhfa.csv."""
     df = pd.read_csv("hpi_at_county.csv", skiprows=5)
     print(df.columns.tolist())
 

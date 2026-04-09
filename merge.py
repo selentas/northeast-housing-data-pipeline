@@ -1,3 +1,10 @@
+"""
+Jane Meng, Sophia Hughes, and Selen Tasatmaz
+DS 3500
+Final Project: merge.py (2 of 2 files in data layer)
+Merges the three datasets (census, fhfa, and fred) into a single dataset for analysis and visualization in the application layer.
+""" 
+
 import pandas as pd
 
 census = pd.read_csv("census.csv")

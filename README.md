@@ -4,10 +4,13 @@
 
 To run the full data pipeline, first run the data acquisition script by executing python acquire.py. This step 
 fetches data from all sources and saves three raw datasets: census.csv, fhfa.csv, and fred_housing_metrics_northeast.csv.
-Note: The static dataset hpi_at_county.csv must be present in the same folder to run acquire.py.
 
 Next, run the data processing and merge script by executing python merge.py. This step cleans and standardizes the 
 datasets, merges them into a single dataset, and saves the final outputs as final_merged.csv.
+
+The static datasets hpi_at_county.csv and Ruralurbancontinuumcodes2023.csv must both be present in the same folder to 
+run the pipeline. hpi_at_county.csv is required by acquire.py and Ruralurbancontinuumcodes2023.csv is required by 
+merge.py.
 
 ## DATA CLEANING AND JUSTIFICATIONS
 
@@ -30,13 +33,12 @@ analyze.
 A structured join strategy was used: an inner join between census and FHFA ensures only valid overlapping county-year 
 observations are kept, while a left join with FRED preserves these rows even if some external metrics are missing.
 
-Finally, rows where all FRED metrics are missing were removed, since they do not provide useful information for analysis.
+Rows where all FRED metrics are missing were removed, since they do not provide useful information for analysis.
 
-The final merged dataset is saved as a CSV file. Given the scope of this project — roughly 176 Northeast counties 
-across nine years — the output is well within a size range where CSV is readable, portable, and sufficient. The 
-overhead of a binary format like parquet is not justified at this scale. If the analysis were expanded to all US 
-counties or required repeated large-scale reads, parquet would be the better choice for its columnar compression and 
-faster I/O.
+Urban/rural classification was added using the 2023 USDA Rural-Urban Continuum Codes, a static CSV file read directly 
+in merge.py. Counties with codes 1–3 are classified as urban and codes 4–9 as rural. This classification is treated as 
+a fixed county attribute across the full 2015–2023 study period, which is standard practice given how rarely county-level
+designations change.
 
 ## KNOWN DATA QUALITY ISSUES AND HOW THEY ARE HANDLED
 
@@ -49,13 +51,12 @@ standardized into a single integer "year" column.
 Not all FRED series exist for every county, which can lead to missing data during acquisition. This is handled using 
 error handling so that missing series are skipped without breaking the pipeline.
 
-FIPS codes can lose leading zeros when read as numeric values, which affects Connecticut counties in particular 
-(for example: Fairfield County's FIPS 09001 becomes 9001 as an integer). This is addressed in the acquisition step by 
+FIPS codes can lose leading zeros when read as numeric values. This is addressed in the acquisition step by 
 zero-padding all FIPS codes to exactly 5 characters before filtering, and by storing them as strings throughout 
 the pipeline.
 
 Connecticut counties are absent from the final merged dataset. The FHFA county-level House Price Index file does not 
-contain county-level data for Connecticut — only metro-area level data using non-county FIPS codes. Since the census and
+contain county-level data for Connecticut (only metro-area level data using non-county FIPS codes). Since the census and
 FRED data are both county-level, there are no matching FIPS keys and Connecticut is excluded from the analysis despite 
 being a Northeast state. This is a known limitation of the FHFA data source.
 

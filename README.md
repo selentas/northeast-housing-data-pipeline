@@ -7,7 +7,7 @@ fetches data from all sources and saves three raw datasets: census.csv, fhfa.csv
 Note: The static dataset hpi_at_county.csv must be present in the same folder to run acquire.py.
 
 Next, run the data processing and merge script by executing python merge.py. This step cleans and standardizes the 
-datasets, merges them into a single dataset, and saves the final outputs as merged.csv.
+datasets, merges them into a single dataset, and saves the final outputs as final_merged.csv.
 
 ## DATA CLEANING AND JUSTIFICATIONS
 

@@ -5,14 +5,17 @@ Final Project: acquire.py (1 of 2 files in data layer)
 Fetches raw housing data from three sources (FRED, Census ACS, and FHFA) and saves each to CSV.
 """ 
 
+# import needed libraries
 import pandas as pd
 import requests
 from fredapi import Fred
 import time
 
+# api keys
 FRED_API_KEY = '90915560e48e2c71b778d15cbaa9d5c2'
 CENSUS_API_KEY = "08b42459c68f6fc5ff9b4a44c297be3798b8efb2"
 
+# fips codes for all counties in the Northeast region
 NORTHEAST_COUNTIES = {
     # Massachusetts
     '25025': 'Suffolk, MA', '25017': 'Middlesex, MA', '25021': 'Norfolk, MA',
@@ -112,30 +115,45 @@ NORTHEAST_COUNTIES = {
     '10001': 'Kent, DE', '10003': 'New Castle, DE', '10005': 'Sussex, DE',
 }
 
+# FRED series IDs for each metric
 SERIES_TYPES = {
     'active_listing_count': 'ACTLISCOU',
     'median_days_on_market': 'MEDOYYDACOUNTY',
     'price_reduced_count': 'PRIREDCOU',
 }
 
+# years of interest
 YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
 
 
 def fetch_fred():
-    """Pull active listing count, median days on market, and price reduced count
-    from FRED for all Northeast counties and save to fred_housing_metrics_northeast.csv."""
+    """
+    Pull active listing count, median days on market, and price reduced count
+    from FRED for all Northeast counties and save to fred_housing_metrics_northeast.csv.
+
+    :param: none
+    :return: none (saves CSV file)
+    """
     fred = Fred(api_key=FRED_API_KEY)
 
+    # store all records
     records = []
     total = len(NORTHEAST_COUNTIES) * len(SERIES_TYPES)
     count = 0
 
+    # loop through counties and metrics
     for fips, county_name in NORTHEAST_COUNTIES.items():
         for metric, prefix in SERIES_TYPES.items():
             count += 1
+
+            # build series ID (prefix + FIPS)
             series_id = f'{prefix}{fips}'
             try:
+
+                # fetch time series data starting in 2015
                 series = fred.get_series(series_id, observation_start='2015-01-01')
+
+                # convert to row format
                 for date, value in series.items():
                     records.append({
                         'FIPS': fips,
@@ -148,43 +166,71 @@ def fetch_fred():
                 print(f"  [{count}/{total}] Got {metric} for {county_name}")
             except:
                 print(f"  [{count}/{total}] No data: {metric} for {county_name}")
+
+            # avoid hitting API rate limits
             time.sleep(0.3)
 
+    # create DataFrame and save
     df_fred = pd.DataFrame(records)
     df_fred.to_csv('fred_housing_metrics_northeast.csv', index=False)
     print(f"\nSaved fred_housing_metrics_northeast.csv — {len(df_fred)} rows across {df_fred['county'].nunique()} counties\n")
 
 
 def fetch_census():
-    """Pull ACS 5-year estimates (population, median income, housing units, vacancy)
-    for all US counties across YEARS and save to census.csv."""
+    """
+    Pull ACS 5-year estimates (population, median income, housing units, vacancy)
+    for all US counties across YEARS and save to census.csv.
+
+    :param: none
+    :return: none (saves CSV file)
+    """
+    # store data from all years
     all_years = []
 
+    # loop through each year in YEARS
     for year in YEARS:
         url = f"https://api.census.gov/data/{year}/acs/acs5"
+
+        # parameters for API request (population, income, housing, vacancy)
         params = {
             "get": "NAME,B01003_001E,B19013_001E,B25001_001E,B25002_003E",
             "for": "county:*",
             "in": "state:*",
             "key": CENSUS_API_KEY
         }
+
+        # send request to Census API
         response = requests.get(url, params = params)
+
+        # convert json response to df
         data = response.json()
         columns = data[0]
         rows = data[1:]
         df = pd.DataFrame(rows, columns = columns)
+
+        # create fips code and add year column
         df["FIPS"] = df["state"] + df["county"]
         df["year"] = year
+
+        # append to list
         all_years.append(df)
         print(f"Pulled {year} from census API: {len(df)} rows")
 
+    # combine all years into one df, save to csv
     df_all = pd.concat(all_years, ignore_index = True)
     df_all.to_csv("census.csv", index = False)
     print("Saved census.csv")
 
 
 def fetch_fhfa():
-    """Filter the raw FHFA county-level House Price Index file to Northeast states and save to fhfa.csv."""
+    """
+    Filter the raw FHFA county-level House Price Index file to Northeast states and save to fhfa.csv.
+
+    :param: none
+    :return: none (saves CSV file)
+    """
+
+    # Load raw fhfa data (skip header rows)
     df = pd.read_csv("hpi_at_county.csv", skiprows=5)
     print(df.columns.tolist())
 
@@ -195,6 +241,7 @@ def fetch_fhfa():
     df = df[df["FIPS"].str.startswith(("23", "25", "50", "09", "44", "33", "34", "36", "42", "24", "10"))]
     df["FIPS"] = df["FIPS"].astype(int)
 
+    # save to csv
     df.to_csv("fhfa.csv", index=False)
     print("Saved fhfa.csv")
 

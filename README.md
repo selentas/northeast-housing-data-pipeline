@@ -40,6 +40,8 @@ in merge.py. Counties with codes 1–3 are classified as urban and codes 4–9 a
 a fixed county attribute across the full 2015–2023 study period, which is standard practice given how rarely county-level
 designations change.
 
+The final merged dataset is saved as a CSV file. Given the scope of this project, the output is well within a size range where CSV is readable, portable, and sufficient. 
+
 ## KNOWN DATA QUALITY ISSUES AND HOW THEY ARE HANDLED
 
 Some counties do not have complete FRED data for all metrics. This is handled by using a left join during merging and 
@@ -55,10 +57,14 @@ FIPS codes can lose leading zeros when read as numeric values. This is addressed
 zero-padding all FIPS codes to exactly 5 characters before filtering, and by storing them as strings throughout 
 the pipeline.
 
-Connecticut counties are absent from the final merged dataset. The FHFA county-level House Price Index file does not 
-contain county-level data for Connecticut (only metro-area level data using non-county FIPS codes). Since the census and
-FRED data are both county-level, there are no matching FIPS keys and Connecticut is excluded from the analysis despite 
-being a Northeast state. This is a known limitation of the FHFA data source.
+Connecticut counties are absent from the final merged dataset. Connecticut abolished its county governments in 1960,
+and as a result the FHFA does not publish county-level House Price Index data for Connecticut. Instead, FHFA reports
+data at the planning region level using non-county FIPS codes (e.g. 09120 for Greater Bridgeport). Since the census
+and FRED data are both organized at the county level, there are no matching FIPS keys and Connecticut is excluded
+from the analysis. A best-effort crosswalk between FHFA planning region codes and former county FIPS codes is used
+to approximate Connecticut county-level HPI where possible.
+
+![Connecticut Planning Regions and Former Counties](ct_planning_regions.png)
 
 Finally, API responses (especially from Census and FRED) may vary slightly or fail. This is handled through consistent 
 request formatting and basic error handling to ensure the pipeline continues running smoothly.

@@ -54,5 +54,10 @@ FIPS codes can lose leading zeros when read as numeric values, which affects Con
 zero-padding all FIPS codes to exactly 5 characters before filtering, and by storing them as strings throughout 
 the pipeline.
 
+Connecticut counties are absent from the final merged dataset. The FHFA county-level House Price Index file does not 
+contain county-level data for Connecticut — only metro-area level data using non-county FIPS codes. Since the census and
+FRED data are both county-level, there are no matching FIPS keys and Connecticut is excluded from the analysis despite 
+being a Northeast state. This is a known limitation of the FHFA data source.
+
 Finally, API responses (especially from Census and FRED) may vary slightly or fail. This is handled through consistent 
 request formatting and basic error handling to ensure the pipeline continues running smoothly.

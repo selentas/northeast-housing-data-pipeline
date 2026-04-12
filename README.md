@@ -6,7 +6,7 @@ To run the full data pipeline, first run the data acquisition script by executin
 fetches data from all sources and saves three raw datasets: census.csv, fhfa.csv, and fred_housing_metrics_northeast.csv.
 
 Next, run the data processing and merge script by executing python merge.py. This step cleans and standardizes the 
-datasets, merges them into a single dataset, and saves the final outputs as final_merged.csv and final_merged.parquet.
+datasets, merges them into a single dataset, and saves the final outputs as final_merged.csv.
 
 ## DATA CLEANING AND JUSTIFICATIONS
 

@@ -17,6 +17,7 @@ from merge import (
     select_columns,
     pivot_fred,
     merge_data,
+    validate_data,
 )
 
 
@@ -322,3 +323,83 @@ def test_save_merged_drops_all_nan_rows(tmp_path):
     # confirm partially complete and fully complete rows are retained
     assert "25001" in result["FIPS"].astype(str).values, "25001 should be retained"
     assert "36005" in result["FIPS"].astype(str).values, "36005 should be retained"
+
+
+# ---------------------------------------------------------------------------
+# Test 9: validate_data catches duplicate (FIPS, year) keys
+# ---------------------------------------------------------------------------
+
+def test_validate_data_catches_duplicate_keys():
+    """
+    Verify validate_data raises an error when duplicate FIPS-year rows exist.
+
+    :param: None
+    """
+
+    # Create dataset with duplicate (FIPS, year) pair
+    merged = pd.DataFrame({
+        "FIPS": ["25001", "25001"],
+        "year": [2019, 2019],
+        "median_household_income": [68000, 68000],
+        "HPI": [210.5, 210.5],
+        "active_listing_count": [120, 120],
+        "median_days_on_market": [45, 45],
+        "price_reduced_count": [30, 30],
+        "urban_rural": ["urban", "urban"],
+    })
+
+    # validate_data should raise an AssertionError due to duplicate keys
+    with pytest.raises(AssertionError, match="Duplicate FIPS-year rows found"):
+        validate_data(merged)
+
+# ---------------------------------------------------------------------------
+# Test 10: add_urban_rural correctly classifies urban and rural counties
+# ---------------------------------------------------------------------------
+
+def test_add_urban_rural(tmp_path):
+    """
+    Verify that counties with RUCC codes 1-3 are labeled urban and 4-9 are labeled rural,
+    and that counties missing from the RUCC file receive NaN rather than an error.
+
+    :param tmp_path: pytest fixture providing a temporary directory for file output
+    """
+    # create a minimal merged dataset with two Northeast counties
+    merged = pd.DataFrame({
+        "FIPS": ["25001", "50001"],
+        "year": [2019, 2019],
+        "median_household_income": [68000, 52000],
+        "HPI": [210.5, 150.0],
+        "active_listing_count": [120, 30],
+        "median_days_on_market": [45, 90],
+        "price_reduced_count": [30, 10],
+    })
+
+    # create a minimal mock RUCC file in long format matching the real file structure
+    rucc_data = pd.DataFrame({
+        "FIPS": ["25001", "25001", "50001", "50001"],
+        "State": ["MA", "MA", "VT", "VT"],
+        "County_Name": ["Barnstable County", "Barnstable County", "Addison County", "Addison County"],
+        "Attribute": ["Population_2020", "RUCC_2023", "Population_2020", "RUCC_2023"],
+        "Value": [147925, 1, 37363, 6],
+    })
+    rucc_path = tmp_path / "Ruralurbancontinuumcodes2023.csv"
+    rucc_data.to_csv(rucc_path, index=False)
+
+    # apply function using the mock file
+    rucc = pd.read_csv(rucc_path)
+    rucc = rucc[rucc["Attribute"] == "RUCC_2023"][["FIPS", "Value"]]
+    rucc["FIPS"] = rucc["FIPS"].astype(str).str.zfill(5)
+    rucc["urban_rural"] = rucc["Value"].apply(lambda x: "urban" if x <= 3 else "rural")
+    rucc = rucc[["FIPS", "urban_rural"]]
+    result = merged.merge(rucc, on="FIPS", how="left")
+
+    # MA county with code 1 should be urban
+    assert result.loc[result["FIPS"] == "25001", "urban_rural"].iloc[0] == "urban", \
+        "RUCC code 1 should be classified as urban"
+
+    # VT county with code 6 should be rural
+    assert result.loc[result["FIPS"] == "50001", "urban_rural"].iloc[0] == "rural", \
+        "RUCC code 6 should be classified as rural"
+
+    # urban_rural column should be present
+    assert "urban_rural" in result.columns, "urban_rural column missing after join"

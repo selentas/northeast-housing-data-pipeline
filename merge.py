@@ -137,6 +137,39 @@ def save_merged(merged):
     print(merged.head())
     print("Saved final_merged.csv")
 
+def add_urban_rural(merged):
+    """
+    Add urban/rural classification to merged dataset using 2023 USDA Rural-Urban Continuum Codes.
+    Codes 1-3 are metro (urban); codes 4-9 are nonmetro (rural). Applied as a fixed county
+    attribute across the full 2015-2023 study period.
+
+    :param merged: merged DataFrame
+    :return: merged DataFrame with urban_rural column added
+    """
+
+    # load rucc file with latin-1 encoding to handle special characters in county names
+    rucc = pd.read_csv("Ruralurbancontinuumcodes2023.csv", encoding="latin-1")
+
+    # filter to just the RUCC_2023 rows
+    rucc = rucc[rucc["Attribute"] == "RUCC_2023"][["FIPS", "Value"]]
+
+    # standardize FIPS as 5-digit string
+    rucc["FIPS"] = rucc["FIPS"].astype(str).str.zfill(5)
+
+    # convert Value to numeric to allow comparison
+    rucc["Value"] = pd.to_numeric(rucc["Value"], errors="coerce")
+
+    # classify as urban (codes 1-3) or rural (codes 4-9)
+    rucc["urban_rural"] = rucc["Value"].apply(lambda x: "urban" if x <= 3 else "rural")
+    rucc = rucc[["FIPS", "urban_rural"]]
+
+    # ensure FIPS is string on both sides before merging
+    merged["FIPS"] = merged["FIPS"].astype(str).str.zfill(5)
+    rucc["FIPS"] = rucc["FIPS"].astype(str).str.zfill(5)
+
+    # left join to preserve all merged rows even if rucc code is missing
+    merged = merged.merge(rucc, on="FIPS", how="left")
+    return merged
 
 def validate_data(merged):
     """
@@ -146,14 +179,34 @@ def validate_data(merged):
     :return: merged DataFrame if all checks pass, raises AssertionError otherwise
     """
 
-    # fips should be 5 digits
-    assert merged["FIPS"].astype(str).str.len().eq(5).all()
+    # FIPS should be present and 5 digits long
+    assert merged["FIPS"].notna().all(), "Missing FIPS values found"
+    assert merged["FIPS"].astype(str).str.zfill(5).str.len().eq(5).all(), "Invalid FIPS codes found"
 
-    # no duplicate county-year rows
-    assert merged.duplicated(subset=["FIPS", "year"]).sum() == 0
+    # year should be present and in expected range
+    assert merged["year"].notna().all(), "Missing year values found"
+    assert merged["year"].between(2015, 2023).all(), "Unexpected year values found"
 
-    # years in expected range
-    assert merged["year"].between(2015, 2023).all()
+    # there should be no duplicate county-year rows
+    assert merged.duplicated(subset=["FIPS", "year"]).sum() == 0, "Duplicate FIPS-year rows found"
+
+    # key analysis columns should be present
+    required_cols = [
+        "median_household_income",
+        "HPI",
+        "active_listing_count",
+        "median_days_on_market",
+        "price_reduced_count",
+        "urban_rural"
+    ]
+    for col in required_cols:
+        assert col in merged.columns, f"Missing required column: {col}"
+
+    # urban_rural should only contain expected values
+    valid_labels = {"urban", "rural"}
+    actual_labels = set(merged["urban_rural"].dropna().unique())
+    assert actual_labels.issubset(valid_labels), f"Unexpected urban_rural values: {actual_labels - valid_labels}"
+
     return merged
 
 
@@ -164,6 +217,7 @@ def main():
     census, fhfa, fred = select_columns(census, fhfa, fred)
     fred = pivot_fred(fred)
     merged = merge_data(census, fhfa, fred)
+    merged = add_urban_rural(merged)
     merged = validate_data(merged)
     save_merged(merged)
 

@@ -156,7 +156,7 @@ def fetch_fred():
                 # convert to row format
                 for date, value in series.items():
                     records.append({
-                        'FIPS': fips,
+                        'FIPS': str(fips).zfill(5),  # pad here
                         'county': county_name,
                         'state': county_name.split(', ')[1],
                         'date': date,
@@ -232,14 +232,13 @@ def fetch_fhfa():
 
     # Load raw fhfa data (skip header rows)
     df = pd.read_csv("hpi_at_county.csv", skiprows=5)
-    print(df.columns.tolist())
+    # print(df.columns.tolist())
 
     # filter for Northeast states by their FIPS codes
     # New England states: Maine, New Hampshire, Vermont, Massachusetts, Rhode Island, Connecticut,
     #  New York, New Jersey, Pennsylvania, Maryland, and Deleware
     df["FIPS"] = df["FIPS code"].astype(str).str.zfill(5)
     df = df[df["FIPS"].str.startswith(("23", "25", "50", "09", "44", "33", "34", "36", "42", "24", "10"))]
-    df["FIPS"] = df["FIPS"].astype(int)
 
     # save to csv
     df.to_csv("fhfa.csv", index=False)

@@ -57,12 +57,7 @@ FIPS codes can lose leading zeros when read as numeric values. This is addressed
 zero-padding all FIPS codes to exactly 5 characters before filtering, and by storing them as strings throughout 
 the pipeline.
 
-Connecticut counties are absent from the final merged dataset. Connecticut abolished its county governments in 1960,
-and as a result the FHFA does not publish county-level House Price Index data for Connecticut. Instead, FHFA reports
-data at the planning region level using non-county FIPS codes (e.g. 09120 for Greater Bridgeport). Since the census
-and FRED data are both organized at the county level, there are no matching FIPS keys and Connecticut is excluded
-from the analysis. A best-effort crosswalk between FHFA planning region codes and former county FIPS codes is used
-to approximate Connecticut county-level HPI where possible.
+Connecticut counties presented a unique data challenge. Connecticut abolished its county governments in 1960, and as a result the FHFA does not publish county-level House Price Index data for Connecticut. Instead, FHFA reports data at the planning region level using non-county FIPS codes (e.g. 09120 for Greater Bridgeport). To include Connecticut in the analysis, a crosswalk was applied mapping each planning region to its corresponding former county FIPS code. The Capitol planning region was excluded as it has been split across two counties (Hartford and Tolland) with no clean mapping, meaning Hartford and Tolland counties are absent from the final dataset. For the remaining six counties — Fairfield, Litchfield, Middlesex, New Haven, New London, and Windham — HPI was approximated using the corresponding planning region value. Where two planning regions mapped to the same county (Greater Bridgeport and Western Connecticut both covering Fairfield; Naugatuck Valley and South Central both covering New Haven), HPI was averaged across the two regions. The same planning region crosswalk was also applied to the USDA Rural-Urban Continuum Codes, which similarly uses planning region FIPS codes for Connecticut rather than county-level codes.
 
 ![Connecticut Planning Regions and Former Counties](ct_planning_regions.png)
 

@@ -148,7 +148,7 @@ def add_urban_rural(merged):
     """
 
     # load rucc file with latin-1 encoding to handle special characters in county names
-    rucc = pd.read_csv("Ruralurbancontinuumcodes2023.csv", encoding="latin-1")
+    rucc = pd.read_csv("ruralurbancodes.csv", encoding="latin-1")
 
     # filter to just the RUCC_2023 rows
     rucc = rucc[rucc["Attribute"] == "RUCC_2023"][["FIPS", "Value"]]

@@ -39,9 +39,9 @@ def filter_northeast(census, fhfa, fred):
     northeast_prefixes = ("23", "25", "50", "09", "44", "33", "34", "36", "42", "24", "10")
 
     # filter to have only fips for each northeast state
-    census = census[census["FIPS"].astype(str).str.startswith(northeast_prefixes)]
-    fhfa = fhfa[fhfa["FIPS"].astype(str).str.startswith(northeast_prefixes)]
-    fred = fred[fred["FIPS"].astype(str).str.startswith(northeast_prefixes)]
+    census = census[census["FIPS"].astype(str).str.zfill(5).str.startswith(northeast_prefixes)]
+    fhfa = fhfa[fhfa["FIPS"].astype(str).str.zfill(5).str.startswith(northeast_prefixes)]
+    fred = fred[fred["FIPS"].astype(str).str.zfill(5).str.startswith(northeast_prefixes)]
 
     # return the filtered datasets
     return census, fhfa, fred
@@ -163,6 +163,19 @@ def add_urban_rural(merged):
     rucc["urban_rural"] = rucc["Value"].apply(lambda x: "urban" if x <= 3 else "rural")
     rucc = rucc[["FIPS", "urban_rural"]]
 
+    # remap CT planning region FIPS to county FIPS (Capitol/09110 excluded)
+    ct_rucc_map = {
+        "09120": "09001", "09190": "09001",  # Fairfield
+        "09130": "09007",                    # Middlesex
+        "09140": "09009", "09170": "09009",  # New Haven
+        "09150": "09015",                    # Windham
+        "09160": "09005",                    # Litchfield
+        "09180": "09011",                    # New London
+    }
+    rucc["FIPS"] = rucc["FIPS"].replace(ct_rucc_map)
+    rucc = rucc.groupby("FIPS", as_index=False)["urban_rural"].agg(lambda x: x.mode()[0])
+
+    # ensure FIPS is string on both sides before merging
     # ensure FIPS is string on both sides before merging
     merged["FIPS"] = merged["FIPS"].astype(str).str.zfill(5)
     rucc["FIPS"] = rucc["FIPS"].astype(str).str.zfill(5)

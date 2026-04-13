@@ -225,25 +225,63 @@ def fetch_census():
 def fetch_fhfa():
     """
     Filter the raw FHFA county-level House Price Index file to Northeast states and save to fhfa.csv.
-
+    Connecticut is reported by planning region rather than county, so planning region rows are
+    remapped to their corresponding county names and FIPS codes. Capitol region (09110) is dropped
+    as it has been split; Hartford (09003) and Tolland (09013) are excluded along with it.
+    Where two regions map to the same county (Fairfield, New Haven), HPI is averaged.
+ 
     :param: none
     :return: none (saves CSV file)
     """
-
-    # Load raw fhfa data (skip header rows)
+ 
+    # mapping from CT planning region FIPS to (county name, county FIPS code)
+    # Capitol (09110) is omitted, dropping Hartford and Tolland
+    CT_REGION_TO_COUNTY = {
+        "09120": ("Fairfield",  "09001"),   # Greater Bridgeport -> Fairfield (shared with Western)
+        "09130": ("Middlesex",  "09007"),   # Lower CT River Valley -> Middlesex
+        "09140": ("New Haven",  "09009"),   # Naugatuck Valley -> New Haven (shared with South Central)
+        "09150": ("Windham",    "09015"),   # Northeastern CT -> Windham
+        "09160": ("Litchfield", "09005"),   # NW Hills -> Litchfield
+        "09170": ("New Haven",  "09009"),   # South Central CT -> New Haven (shared with Naugatuck)
+        "09180": ("New London", "09011"),   # Southeastern CT -> New London
+        "09190": ("Fairfield",  "09001"),   # Western CT -> Fairfield (shared with Greater Bridgeport)
+    }
+ 
+    # load raw fhfa data (skip header rows)
     df = pd.read_csv("hpi_at_county.csv", skiprows=5)
-    # print(df.columns.tolist())
-
+ 
+    # create padded FIPS column from original FIPS code column
+    df["FIPS"] = df["FIPS code"].astype(str).str.zfill(5)
+ 
     # filter for Northeast states by their FIPS codes
     # New England states: Maine, New Hampshire, Vermont, Massachusetts, Rhode Island, Connecticut,
     #  New York, New Jersey, Pennsylvania, Maryland, and Deleware
-    df["FIPS"] = df["FIPS code"].astype(str).str.zfill(5)
     df = df[df["FIPS"].str.startswith(("23", "25", "50", "09", "44", "33", "34", "36", "42", "24", "10"))]
-
-    # save to csv
+ 
+    # split CT planning region rows from all other rows
+    ct_mask = df["FIPS"].isin(CT_REGION_TO_COUNTY)
+    ct = df[ct_mask].copy()
+    non_ct = df[~df["FIPS"].str.startswith("09")]
+ 
+    # remap County name, FIPS code, and FIPS to county-level values
+    ct["County"]    = ct["FIPS"].map({k: v[0] for k, v in CT_REGION_TO_COUNTY.items()})
+    ct["FIPS code"] = ct["FIPS"].map({k: v[1] for k, v in CT_REGION_TO_COUNTY.items()})
+    ct["FIPS"]      = ct["FIPS code"]
+ 
+    # where two regions map to the same county (New Haven, Fairfield), average HPI columns
+    hpi_cols = ["Annual Change (%)", "HPI", "HPI with 1990 base", "HPI with 2000 base"]
+    ct = ct.groupby(["State", "County", "FIPS code", "FIPS", "Year"], as_index=False)[hpi_cols].mean()
+ 
+    # combine back with non-CT data and save
+    df = pd.concat([non_ct, ct], ignore_index=True)
+ 
+    # preserve leading zeros on FIPS columns (e.g. Connecticut = 09xxx)
+    df["FIPS"] = df["FIPS"].astype(str).str.zfill(5)
+    df["FIPS code"] = df["FIPS code"].astype(str).str.zfill(5)
+ 
     df.to_csv("fhfa.csv", index=False)
     print("Saved fhfa.csv")
-
+ 
 
 def main():
     fetch_fred()

@@ -1,7 +1,7 @@
 """
 Jane Meng, Sophia Hughes, and Selen Tasatmaz
 DS 3500
-Final Project: visualizations.py
+Final Project: dash_viz_layer.py
 Visualization layer for the Northeast Housing Affordability dashboard.
 Contains one function per visualization, each accepting a filtered DataFrame
 and returning a Plotly figure for use by the dashboard layer.
@@ -31,6 +31,7 @@ from dash_data_layer import (FIPS_COL, YEAR_COL, URBAN_COL,
 
 # consistent color palette for urban/rural
 URBAN_RURAL_COLORS = {"urban": "#2563EB", "rural": "#16A34A"}
+
 
 def plot_line_chart(df):
     """
@@ -72,14 +73,21 @@ def plot_line_chart(df):
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.5,
                   annotation_text="No Gap", annotation_position="right")
 
-    # layout updates for cleaner look
+    # layout updates for cleaner look — only 2 legend items so right placement works
     fig.update_layout(
         paper_bgcolor="white",
         plot_bgcolor="white",
         hovermode="x unified",
+        margin=dict(l=80, r=150),
         xaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
         yaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(
+            orientation="v",
+            yanchor="middle",
+            y=0.5,
+            xanchor="left",
+            x=1.05
+        ),
     )
 
     return fig
@@ -127,17 +135,25 @@ def plot_scatter(df, scatter_metric='Active Listing Count'):
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.5,
                   annotation_text="No Gap", annotation_position="right")
 
-    # layout updates for cleaner look
+    # layout updates for cleaner look — only 2 legend items so right placement works
     fig.update_layout(
         paper_bgcolor="white",
         plot_bgcolor="white",
         hovermode="closest",
+        margin=dict(l=80, r=150),
         xaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
         yaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(
+            orientation="v",
+            yanchor="middle",
+            y=0.8,
+            xanchor="left",
+            x=1.05
+        ),
     )
 
     return fig
+
 
 def plot_top_counties_bar(df, n=10, metric=AFFORDABILITY_COL):
     """
@@ -151,14 +167,17 @@ def plot_top_counties_bar(df, n=10, metric=AFFORDABILITY_COL):
         (so 20 counties total)
     :param metric: column name to rank counties by, default is AFFORDABILITY_COL
     :return: Plotly figure with a horizontal bar chart showing top N and bottom N
-        counties by affordability gap, colored by urban/rural classification,
-        with tooltip showing state, FIPS, urban/rural classification, and gap value.
-        Bars sorted so highest gap is at top and lowest is at bottom.
+        counties by affordability gap, colored by value (red = positive gap,
+        blue = negative gap), with tooltip showing state, FIPS, urban/rural
+        classification, and gap value. Bars sorted so highest gap is at top.
     """
 
     # check if df is empty after filtering
     if df.empty:
         return go.Figure().update_layout(title="No data available for selected filters")
+
+    # aggregate to mean affordability gap per county across all years
+    df = df.groupby([FIPS_COL, STATE_COL, URBAN_COL])[metric].mean().reset_index()
 
     # get top N and bottom N counties by affordability gap
     top_counties = df.nlargest(n, metric)
@@ -171,13 +190,14 @@ def plot_top_counties_bar(df, n=10, metric=AFFORDABILITY_COL):
     # create county label for y axis
     combined["county_label"] = combined[STATE_COL] + " — " + combined[FIPS_COL].astype(str).str.zfill(5)
 
-    # create horizontal bar chart with Plotly Express
+    # create horizontal bar chart colored by gap value (red = unaffordable, blue = affordable)
     fig = px.bar(
         combined,
         x=metric,
         y="county_label",
-        color=URBAN_COL,
-        color_discrete_map=URBAN_RURAL_COLORS,
+        color=metric,
+        color_continuous_scale="RdBu_r",
+        color_continuous_midpoint=0,
         orientation='h',
         hover_data={
             STATE_COL: True,
@@ -193,20 +213,21 @@ def plot_top_counties_bar(df, n=10, metric=AFFORDABILITY_COL):
         title=f'Top {n} and Bottom {n} Counties by {metric.replace("_", " ").title()}'
     )
 
-    # add zero reference line
+    # add zero reference line to mark affordable vs unaffordable threshold
     fig.add_vline(x=0, line_dash="dash", line_color="gray", opacity=0.5)
 
-    # layout updates for cleaner look
+    # layout updates — uses colorbar not legend so no legend dict needed
     fig.update_layout(
         paper_bgcolor="white",
         plot_bgcolor="white",
         hovermode="y",
+        margin=dict(l=80, r=150),
         xaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
         yaxis=dict(showgrid=False, categoryorder="total ascending"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
 
     return fig
+
 
 def plot_gap_over_time_by_state(df):
     """
@@ -228,13 +249,14 @@ def plot_gap_over_time_by_state(df):
     # aggregate to average affordability gap by year and state
     agg_df = df.groupby([YEAR_COL, STATE_COL])['affordability_gap'].mean().reset_index()
 
-    # create line plot with Plotly Express
+    # create line plot with one line per state using distinct color palette
     fig = px.line(
         agg_df,
         x=YEAR_COL,
         y='affordability_gap',
         color=STATE_COL,
         markers=True,
+        color_discrete_sequence=px.colors.qualitative.Dark24,
         labels={
             'affordability_gap': 'Average Affordability Gap (%)',
             YEAR_COL: 'Year',
@@ -243,22 +265,29 @@ def plot_gap_over_time_by_state(df):
         title='Average Affordability Gap Over Time by State'
     )
 
+    # increase line width for better readability across 11 states
+    fig.update_traces(line=dict(width=2.5))
+
     # add zero reference line for affordable vs unaffordable threshold
     fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.5,
                   annotation_text="No Gap", annotation_position="right")
 
-    # layout updates for cleaner look
+    # layout updates — legend placed below chart since 11 states is too many for right side
     fig.update_layout(
+        height=600,
         paper_bgcolor="white",
         plot_bgcolor="white",
         hovermode="x unified",
+        margin=dict(l=80, r=50, b=200),
         xaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
         yaxis=dict(showgrid=True, gridcolor="#F0F0F0"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.3,
+            xanchor="center",
+            x=0.5
+        ),
     )
 
     return fig
-
-
-
-

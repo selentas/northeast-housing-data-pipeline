@@ -134,14 +134,6 @@ class NortheastUrbanHousing:
 
         return (min_year, max_year)
 
-    def get_year_dropdown(self):
-        """
-        Finds the unique years in the dataset for year dropdown options.
-        :return: list of unique years sorted in ascending order.
-        """
-        # get unique years for dropdown options
-        return sorted(self.df[YEAR_COL].dropna().unique().tolist())
-
     def get_metric_options(self):
         """
         Provides the mapping of metric names to column names for the scatter plot metric selector.

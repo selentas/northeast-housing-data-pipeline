@@ -51,18 +51,18 @@ def plot_line_chart(df):
         return go.Figure().update_layout(title="No data available for selected filters")
 
     # aggregate to average affordability gap by year and urban/rural classification
-    agg_df = df.groupby([YEAR_COL, URBAN_COL])['affordability_gap'].mean().reset_index()
+    agg_df = df.groupby([YEAR_COL, URBAN_COL])[AFFORDABILITY_COL].mean().reset_index()
 
     # create line plot with Plotly Express
     fig = px.line(
         agg_df,
         x=YEAR_COL,
-        y='affordability_gap',
+        y=AFFORDABILITY_COL,
         color=URBAN_COL,
         color_discrete_map=URBAN_RURAL_COLORS,
         markers=True,
         labels={
-            'affordability_gap': 'Average Affordability Gap (%)',
+            AFFORDABILITY_COL: 'Average Affordability Gap (%)',
             YEAR_COL: 'Year',
             URBAN_COL: 'Classification'
         },
@@ -119,13 +119,13 @@ def plot_scatter(df, scatter_metric='Active Listing Count'):
     fig = px.scatter(
         df,
         x=metric_col,
-        y='affordability_gap',
+        y=AFFORDABILITY_COL,
         color=URBAN_COL,
         color_discrete_map=URBAN_RURAL_COLORS,
         opacity=0.7,
         labels={
             metric_col: scatter_metric,
-            'affordability_gap': 'Affordability Gap (%)',
+            AFFORDABILITY_COL: 'Affordability Gap (%)',
             URBAN_COL: 'Classification'
         },
         title=f'{scatter_metric} vs Affordability Gap by Urban/Rural Classification'
@@ -247,18 +247,18 @@ def plot_gap_over_time_by_state(df):
         return go.Figure().update_layout(title="No data available for selected filters")
 
     # aggregate to average affordability gap by year and state
-    agg_df = df.groupby([YEAR_COL, STATE_COL])['affordability_gap'].mean().reset_index()
+    agg_df = df.groupby([YEAR_COL, STATE_COL])[AFFORDABILITY_COL].mean().reset_index()
 
     # create line plot with one line per state using distinct color palette
     fig = px.line(
         agg_df,
         x=YEAR_COL,
-        y='affordability_gap',
+        y=AFFORDABILITY_COL,
         color=STATE_COL,
         markers=True,
         color_discrete_sequence=px.colors.qualitative.Dark24,
         labels={
-            'affordability_gap': 'Average Affordability Gap (%)',
+            AFFORDABILITY_COL: 'Average Affordability Gap (%)',
             YEAR_COL: 'Year',
             STATE_COL: 'State'
         },

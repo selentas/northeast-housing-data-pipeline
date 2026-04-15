@@ -34,17 +34,17 @@ housing = NortheastUrbanHousing()
 
 # --- CALLBACK FUNCTIONS FOR DYNAMIC CONTENT ---
 
-def get_line_chart(states, urban_rural):
+def get_line_chart(states):
     """
     Callback for the urban & rural trends line chart.
+    Always shows both urban and rural lines regardless of urban/rural widget state.
     :param states: list of selected states
-    :param urban_rural: selected urban/rural classification or 'All'
     :return: Plotly figure
     """
-    # filter data based on user selections and render line chart
+    # filter data by state only -- urban_rural is always None so both lines are always visible
     df = housing.filter_data(
         state=states if states else None,
-        urban_rural=None if urban_rural == 'All' else urban_rural.lower()
+        urban_rural=None
     )
     return plot_line_chart(df)
 
@@ -159,7 +159,7 @@ def main():
 
     # --- WIDGETS ---
 
-    # state checkbox select — allows filtering by one or more states
+    # state checkbox select -- allows filtering by one or more states
     state_options = housing.get_state_dropdown_options()
     state_select = pn.widgets.CheckBoxGroup(
         name='State',
@@ -167,14 +167,14 @@ def main():
         value=state_options
     )
 
-    # urban/rural selector — allows filtering by urban, rural, or all
+    # urban/rural selector -- allows filtering by urban, rural, or all
     urban_rural_select = pn.widgets.Select(
         name='Urban/Rural',
         options=['All', 'Urban', 'Rural'],
         value='All'
     )
 
-    # year range slider — allows filtering by year range
+    # year range slider -- allows filtering by year range
     min_year, max_year = housing.get_year_range_slider()
     year_slider = pn.widgets.RangeSlider(
         name='Year Range',
@@ -184,7 +184,7 @@ def main():
         value=(min_year, max_year)
     )
 
-    # scatter metric selector — allows selecting the x-axis metric for scatter plot
+    # scatter metric selector -- allows selecting the x-axis metric for scatter plot
     scatter_metric_select = pn.widgets.Select(
         name='Scatter Metric',
         options=housing.get_metric_options(),
@@ -194,8 +194,9 @@ def main():
     # --- BIND PLOTS ---
 
     # bind each plot to its callback function and relevant widgets
+    # Tab 2 only binds to state_select -- urban_rural is hardcoded to None so both lines always show
     state_lines_plot = pn.bind(get_state_lines, state_select, urban_rural_select)
-    line_plot = pn.bind(get_line_chart, state_select, urban_rural_select)
+    line_plot = pn.bind(get_line_chart, state_select)
     scatter_plot = pn.bind(get_scatter, state_select, urban_rural_select,
                            year_slider, scatter_metric_select)
     bar_plot = pn.bind(get_bar, state_select, urban_rural_select, year_slider)
@@ -203,7 +204,7 @@ def main():
 
     # --- SIDEBAR CARDS ---
 
-    # overview tab card — state and urban/rural filters
+    # overview tab card -- state and urban/rural filters
     overview_card = pn.Card(
         pn.Column(
             state_select,
@@ -212,16 +213,16 @@ def main():
         title='Overview Filters', width=CARD_WIDTH, collapsed=False
     )
 
-    # urban & rural trends tab card — state and urban/rural filters
+    # urban & rural trends tab card -- state filter only, no urban/rural toggle
+    # since this tab always displays both lines for direct comparison
     drilldown_card = pn.Card(
         pn.Column(
             state_select,
-            urban_rural_select
         ),
         title='Urban & Rural Filters', width=CARD_WIDTH, collapsed=False
     )
 
-    # scatter tab card — all filters
+    # scatter tab card -- all filters
     scatter_card = pn.Card(
         pn.Column(
             state_select,
@@ -232,7 +233,7 @@ def main():
         title='Inventory Analysis Filters', width=CARD_WIDTH, collapsed=False
     )
 
-    # bar chart tab card — state, urban/rural, and year filters
+    # bar chart tab card -- state, urban/rural, and year filters
     bar_card = pn.Card(
         pn.Column(
             state_select,
@@ -242,7 +243,7 @@ def main():
         title='County Rankings Filters', width=CARD_WIDTH, collapsed=False
     )
 
-    # animation tab card — description only, no filters needed
+    # animation tab card -- description only, no filters needed
     animation_card = pn.Card(
         pn.Column(
             pn.pane.Markdown(

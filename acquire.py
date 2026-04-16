@@ -172,8 +172,8 @@ def fetch_fred():
 
     # create DataFrame and save
     df_fred = pd.DataFrame(records)
-    df_fred.to_csv('fred_housing_metrics_northeast.csv', index=False)
-    print(f"\nSaved fred_housing_metrics_northeast.csv — {len(df_fred)} rows across {df_fred['county'].nunique()} counties\n")
+    df_fred.to_csv('fred.csv', index=False)
+    print(f"\nSaved fred — {len(df_fred)} rows across {df_fred['county'].nunique()} counties\n")
 
 
 def fetch_census():

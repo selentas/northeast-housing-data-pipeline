@@ -19,7 +19,7 @@ def load_data():
     # load each dataset from the data folder
     census = pd.read_csv("census.csv")
     fhfa = pd.read_csv("fhfa.csv")
-    fred = pd.read_csv("fred_housing_metrics_northeast.csv")
+    fred = pd.read_csv("fred.csv")
 
     # return all datasets
     return census, fhfa, fred

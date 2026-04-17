@@ -1,0 +1,9 @@
+pandas
+requests
+fredapi
+panel
+plotly
+matplotlib
+numpy
+geopandas
+pytest

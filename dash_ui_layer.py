@@ -6,7 +6,7 @@ Panel dashboard for the Northeast Housing Affordability dashboard.
 Assembles all widgets, visualizations, and layout for the interactive dashboard.
 
 To launch the dashboard, run:
-    python dash_ui_layer.py
+    panel serve dash_ui_layer.py --address 0.0.0.0 --port 5006 --allow-websocket-origin=*
 
 Tabs:
     1. Overview: average affordability gap over time by state with numeric metrics
@@ -28,8 +28,12 @@ from dash_viz_layer import (
 # card width for sidebar
 CARD_WIDTH = 320
 
+# initialize panel with plotly extension at module level (required for panel serve)
+pn.extension("plotly")
+
 # instantiate the data layer at module level so all callbacks can access it
 housing = NortheastUrbanHousing()
+housing.process_data()
 
 
 # --- CALLBACK FUNCTIONS FOR DYNAMIC CONTENT ---
@@ -148,149 +152,134 @@ def get_sidebar(active_tab, overview_card, drilldown_card,
     return cards[active_tab]
 
 
-def main():
-    """
-    Main function to build and launch the Northeast Housing Affordability dashboard,
-    including all widgets, plots, layout configuration, and dynamic sidebar.
-    """
+# --- WIDGETS ---
 
-    # initialize panel with plotly extension
-    pn.extension("plotly")
+# state checkbox select -- allows filtering by one or more states
+state_options = housing.get_state_dropdown_options()
+state_select = pn.widgets.CheckBoxGroup(
+    name='State',
+    options=state_options,
+    value=state_options
+)
 
-    # --- WIDGETS ---
+# urban/rural selector -- allows filtering by urban, rural, or all
+urban_rural_select = pn.widgets.Select(
+    name='Urban/Rural',
+    options=['All', 'Urban', 'Rural'],
+    value='All'
+)
 
-    # state checkbox select -- allows filtering by one or more states
-    state_options = housing.get_state_dropdown_options()
-    state_select = pn.widgets.CheckBoxGroup(
-        name='State',
-        options=state_options,
-        value=state_options
-    )
+# year range slider -- allows filtering by year range
+min_year, max_year = housing.get_year_range_slider()
+year_slider = pn.widgets.RangeSlider(
+    name='Year Range',
+    start=min_year,
+    end=max_year,
+    step=1,
+    value=(min_year, max_year)
+)
 
-    # urban/rural selector -- allows filtering by urban, rural, or all
-    urban_rural_select = pn.widgets.Select(
-        name='Urban/Rural',
-        options=['All', 'Urban', 'Rural'],
-        value='All'
-    )
+# scatter metric selector -- allows selecting the x-axis metric for scatter plot
+scatter_metric_select = pn.widgets.Select(
+    name='Scatter Metric',
+    options=housing.get_metric_options(),
+    value='Active Listing Count'
+)
 
-    # year range slider -- allows filtering by year range
-    min_year, max_year = housing.get_year_range_slider()
-    year_slider = pn.widgets.RangeSlider(
-        name='Year Range',
-        start=min_year,
-        end=max_year,
-        step=1,
-        value=(min_year, max_year)
-    )
+# --- BIND PLOTS ---
 
-    # scatter metric selector -- allows selecting the x-axis metric for scatter plot
-    scatter_metric_select = pn.widgets.Select(
-        name='Scatter Metric',
-        options=housing.get_metric_options(),
-        value='Active Listing Count'
-    )
+# bind each plot to its callback function and relevant widgets
+# Tab 2 only binds to state_select -- urban_rural is hardcoded to None so both lines always show
+state_lines_plot = pn.bind(get_state_lines, state_select, urban_rural_select)
+line_plot = pn.bind(get_line_chart, state_select)
+scatter_plot = pn.bind(get_scatter, state_select, urban_rural_select,
+                       year_slider, scatter_metric_select)
+bar_plot = pn.bind(get_bar, state_select, urban_rural_select, year_slider)
+metrics_row = pn.bind(get_metrics, state_select, urban_rural_select, year_slider)
 
-    # --- BIND PLOTS ---
+# --- SIDEBAR CARDS ---
 
-    # bind each plot to its callback function and relevant widgets
-    # Tab 2 only binds to state_select -- urban_rural is hardcoded to None so both lines always show
-    state_lines_plot = pn.bind(get_state_lines, state_select, urban_rural_select)
-    line_plot = pn.bind(get_line_chart, state_select)
-    scatter_plot = pn.bind(get_scatter, state_select, urban_rural_select,
-                           year_slider, scatter_metric_select)
-    bar_plot = pn.bind(get_bar, state_select, urban_rural_select, year_slider)
-    metrics_row = pn.bind(get_metrics, state_select, urban_rural_select, year_slider)
+# overview tab card -- state and urban/rural filters
+overview_card = pn.Card(
+    pn.Column(
+        state_select,
+        urban_rural_select
+    ),
+    title='Overview Filters', width=CARD_WIDTH, collapsed=False
+)
 
-    # --- SIDEBAR CARDS ---
+# urban & rural trends tab card -- state filter only, no urban/rural toggle
+# since this tab always displays both lines for direct comparison
+drilldown_card = pn.Card(
+    pn.Column(
+        state_select,
+    ),
+    title='Urban & Rural Filters', width=CARD_WIDTH, collapsed=False
+)
 
-    # overview tab card -- state and urban/rural filters
-    overview_card = pn.Card(
-        pn.Column(
-            state_select,
-            urban_rural_select
-        ),
-        title='Overview Filters', width=CARD_WIDTH, collapsed=False
-    )
+# scatter tab card -- all filters
+scatter_card = pn.Card(
+    pn.Column(
+        state_select,
+        urban_rural_select,
+        year_slider,
+        scatter_metric_select
+    ),
+    title='Inventory Analysis Filters', width=CARD_WIDTH, collapsed=False
+)
 
-    # urban & rural trends tab card -- state filter only, no urban/rural toggle
-    # since this tab always displays both lines for direct comparison
-    drilldown_card = pn.Card(
-        pn.Column(
-            state_select,
-        ),
-        title='Urban & Rural Filters', width=CARD_WIDTH, collapsed=False
-    )
+# bar chart tab card -- state, urban/rural, and year filters
+bar_card = pn.Card(
+    pn.Column(
+        state_select,
+        urban_rural_select,
+        year_slider
+    ),
+    title='County Rankings Filters', width=CARD_WIDTH, collapsed=False
+)
 
-    # scatter tab card -- all filters
-    scatter_card = pn.Card(
-        pn.Column(
-            state_select,
-            urban_rural_select,
-            year_slider,
-            scatter_metric_select
-        ),
-        title='Inventory Analysis Filters', width=CARD_WIDTH, collapsed=False
-    )
+# animation tab card -- description only, no filters needed
+animation_card = pn.Card(
+    pn.Column(
+        pn.pane.Markdown(
+            "This animation shows the affordability gap across Northeast "
+            "counties from 2017 to 2023. Red counties have home prices "
+            "outpacing income growth. Blue counties have income keeping pace."
+        )
+    ),
+    title='Animation Info', width=CARD_WIDTH, collapsed=False
+)
 
-    # bar chart tab card -- state, urban/rural, and year filters
-    bar_card = pn.Card(
-        pn.Column(
-            state_select,
-            urban_rural_select,
-            year_slider
-        ),
-        title='County Rankings Filters', width=CARD_WIDTH, collapsed=False
-    )
+# --- TABS ---
 
-    # animation tab card -- description only, no filters needed
-    animation_card = pn.Card(
-        pn.Column(
-            pn.pane.Markdown(
-                "This animation shows the affordability gap across Northeast "
-                "counties from 2017 to 2023. Red counties have home prices "
-                "outpacing income growth. Blue counties have income keeping pace."
-            )
-        ),
-        title='Animation Info', width=CARD_WIDTH, collapsed=False
-    )
+# create tabs with each visualization, metrics row at top of each tab
+tabs = pn.Tabs(
+    ("Overview", pn.Column(metrics_row, state_lines_plot)),
+    ("Urban & Rural Trends", pn.Column(metrics_row, line_plot)),
+    ("Inventory Analysis", pn.Column(metrics_row, scatter_plot)),
+    ("County Rankings", pn.Column(metrics_row, bar_plot)),
+    ("Animation", pn.pane.Video("affordability_gap.mp4", width=900, loop=False)),
+    active=0
+)
 
-    # --- TABS ---
+# --- DYNAMIC SIDEBAR ---
 
-    # create tabs with each visualization, metrics row at top of each tab
-    tabs = pn.Tabs(
-        ("Overview", pn.Column(metrics_row, state_lines_plot)),
-        ("Urban & Rural Trends", pn.Column(metrics_row, line_plot)),
-        ("Inventory Analysis", pn.Column(metrics_row, scatter_plot)),
-        ("County Rankings", pn.Column(metrics_row, bar_plot)),
-        ("Animation", pn.pane.Video("affordability_gap.mp4", width=900, loop=False)),
-        active=0
-    )
+# sidebar updates dynamically based on the active tab
+sidebar_dynamic = pn.bind(get_sidebar,
+                          active_tab=tabs.param.active,
+                          overview_card=overview_card,
+                          drilldown_card=drilldown_card,
+                          scatter_card=scatter_card,
+                          bar_card=bar_card,
+                          animation_card=animation_card)
 
-    # --- DYNAMIC SIDEBAR ---
+# --- LAYOUT ---
 
-    # sidebar updates dynamically based on the active tab
-    sidebar_dynamic = pn.bind(get_sidebar,
-                              active_tab=tabs.param.active,
-                              overview_card=overview_card,
-                              drilldown_card=drilldown_card,
-                              scatter_card=scatter_card,
-                              bar_card=bar_card,
-                              animation_card=animation_card)
-
-    # --- LAYOUT ---
-
-    # assemble the full dashboard layout using FastListTemplate
-    layout = pn.template.FastListTemplate(
-        title="Housing Affordability: Rural vs Urban in the Northeast US",
-        sidebar=[sidebar_dynamic],
-        main=[tabs],
-        header_background="#1E3A5F",
-        theme_toggle=False
-    ).servable()
-
-    layout.show()
-
-
-if __name__ == '__main__':
-    main()
+# assemble the full dashboard layout using FastListTemplate and serve at module level
+pn.template.FastListTemplate(
+    title="Housing Affordability: Rural vs Urban in the Northeast US",
+    sidebar=[sidebar_dynamic],
+    main=[tabs],
+    header_background="#1E3A5F",
+    theme_toggle=False
+).servable()

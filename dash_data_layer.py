@@ -10,6 +10,7 @@ visualization and dashboard layers.
 """
 
 import pandas as pd
+import os
 
 # Constants for column names and file path
 FILE_PATH = 'final_merged.csv'
@@ -60,16 +61,11 @@ class NortheastUrbanHousing:
     county housing market.
     """
 
-    def __init__(self, filename = FILE_PATH):
-        """
-        Initializes the data layer by loading and preprocessing the dataset.
-        :param filename: The path to the CSV file containing the merged dataset.
-            default is 'final_merged.csv' in the current directory.
-        """
+    def __init__(self):
+        BASE_DIR = os.path.dirname(__file__)
+        filename = os.path.join(BASE_DIR, "final_merged.csv")
 
-        # read data into a dataframe
         self.df = pd.read_csv(filename)
-        self.process_data()
 
     def process_data(self, critical_cols = CRITICAL_COLS):
         """

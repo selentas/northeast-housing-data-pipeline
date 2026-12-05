@@ -1,4 +1,4 @@
-# DS3500_FinalProject
+# northeast-housing-data-pipeline
 
 ## PIPELINE RUNNING
 
